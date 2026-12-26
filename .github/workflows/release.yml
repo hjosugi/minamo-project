@@ -119,6 +119,10 @@ jobs:
             echo "Delete the existing release (or publish a new tag) before re-running." >&2
             exit 1
           fi
+          # A suffixed tag is a pre-release; it never becomes "latest", which
+          # is what the desktop updater follows.
+          prerelease=false
+          case "$TAG" in *-*) prerelease=true ;; esac
           release_id="$(
             gh api \
               --method POST \
@@ -127,6 +131,7 @@ jobs:
               --raw-field name="Minamo $TAG" \
               --raw-field body="$(<"$notes")" \
               --field draft=true \
+              --field prerelease="$prerelease" \
               --jq '.id'
           )"
           test -n "$release_id"
@@ -152,6 +157,8 @@ jobs:
             platform: windows-latest
             target: ''
             args: --bundles nsis,msi
+            # MSI only accepts numeric versions, so a suffixed tag ships NSIS only.
+            prerelease_args: --bundles nsis
           - name: macOS Apple Silicon
             platform: macos-latest
             target: aarch64-apple-darwin
@@ -194,7 +201,7 @@ jobs:
           releaseId: ${{ needs.prepare.outputs.release_id }}
           tagName: ${{ needs.prepare.outputs.tag }}
           tauriScript: pnpm exec tauri
-          args: ${{ matrix.args }}
+          args: ${{ contains(needs.prepare.outputs.tag, '-') && matrix.prerelease_args || matrix.args }}
           retryAttempts: 1
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
@@ -237,12 +244,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+          TAG: ${{ needs.prepare.outputs.tag }}
         run: |
+          make_latest=true
+          case "$TAG" in *-*) make_latest=false ;; esac
           gh api \
             --method PATCH \
             "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
             --field draft=false \
-            --raw-field make_latest=true \
+            --raw-field make_latest="$make_latest" \
             >/dev/null
 
   cleanup:

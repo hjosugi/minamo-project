@@ -1,6 +1,6 @@
 [package]
 name = "minamo-desktop"
-version = "0.1.23"
+version = "0.1.24-alpha.1"
 description = "Minamo Studio desktop shell"
 edition = "2021"
 license = "0BSD"
