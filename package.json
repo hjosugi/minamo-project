@@ -38,17 +38,17 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-process": "2.4.0",
     "@tauri-apps/plugin-updater": "2.14.1",
-    "ag-psd": "^34.2.8",
+    "ag-psd": "^34.4.1",
     "qrcode": "1.5.4",
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "c8": "^12.0.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
